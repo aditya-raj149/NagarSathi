@@ -842,8 +842,7 @@ td {
 @media (max-width: 720px) {
   .sidebar { width: 65px; padding: 20px 8px; }
   .brand { padding: 0 4px 30px; }
-  .brand > div:last-child, .city-label, .city-selector, .nav-label,
-  .nav-item:not(.active), .nav-item.active { }
+
   .brand h2, .brand span, .city-selector, .nav-label,
   .nav-item:not(.active), .nav-item.active {
     font-size: 0;
@@ -938,4 +937,120 @@ td {
 
 .live-complaints-table tbody tr:last-child td {
   border-bottom: none;
+}
+
+.complaint-form {
+  background: #ffffff;
+  padding: 24px;
+  margin: 24px 0;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(20, 40, 70, 0.05);
+  max-width: 750px;
+width: 100%;
+}
+
+.complaint-form h3 {
+  font-size: 20px;
+  color: #1e293b;
+  margin-bottom: 20px;
+}
+
+.complaint-form label {
+  display: block;
+  margin: 14px 0 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.complaint-form input,
+.complaint-form select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dbe2ea;
+  border-radius: 7px;
+  background: #fff;
+  color: #334155;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.complaint-form input:focus,
+.complaint-form select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.complaint-form button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+font-weight: 600;
+}
+
+.complaint-form button:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.complaint-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.submit-message {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.submit-message.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.submit-message.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.submit-message.info {
+  background: #dbeafe;
+  color: #1e40af;
+}
+@media (max-width: 600px) {
+  .complaint-form {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px;
+    margin: 16px 0;
+    box-sizing: border-box;
+  }
+
+  .complaint-form h3 {
+    font-size: 18px;
+  }
+
+  .complaint-form input,
+  .complaint-form select {
+    font-size: 14px;
+    padding: 12px;
+  }
+
+  .complaint-form button {
+    padding: 14px;
+  }
 }

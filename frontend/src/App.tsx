@@ -1,21 +1,150 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import GhaziabadMap from './GhaziabadMap'
-const complaints = [
-  { id: 'NGZ-1024', issue: 'Road damage', area: 'Indirapuram', ward: 'Ward 42', date: '27 Dec 2026', status: 'Pending', priority: 'High', icon: '🚧' },
-  { id: 'NGZ-1023', issue: 'Garbage accumulation', area: 'Vasundhara', ward: 'Ward 31', date: '27 Dec 2026', status: 'In Progress', priority: 'Medium', icon: '🗑️' },
-  { id: 'NGZ-1022', issue: 'Waterlogging', area: 'Kaushambi', ward: 'Ward 18', date: '26 Dec 2026', status: 'Pending', priority: 'High', icon: '🌊' },
-  { id: 'NGZ-1021', issue: 'Road damage', area: 'Raj Nagar', ward: 'Ward 12', date: '26 Dec 2026', status: 'Resolved', priority: 'Low', icon: '🚧' },
-  { id: 'NGZ-1020', issue: 'Garbage accumulation', area: 'Crossings Republik', ward: 'Ward 56', date: '25 Dec 2026', status: 'In Progress', priority: 'Medium', icon: '🗑️' },
-]
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
   const [filter, setFilter] = useState('All')
+  const [backendStatus, setBackendStatus] = useState('Checking...')
+  const [complaints, setComplaints] = useState<any[]>([])
+  const [issue, setIssue] = useState('Road damage')
+  const [description, setDescription] = useState("");
+  const getSuggestedCategory = (text: string) => {
+  const value = text.toLowerCase();
 
-  const filteredComplaints = complaints.filter((item) =>
-    filter === 'All' || item.status === filter
+  if (
+    ["pothole", "road", "crack", "broken road", "damaged road"].some(
+      (word) => value.includes(word)
+    )
+  ) {
+    return "Road Damage";
+  }
+
+  if (
+    ["garbage", "waste", "rubbish", "dustbin", "trash"].some(
+      (word) => value.includes(word)
+    )
+  ) {
+    return "Garbage accumulation";
+  }
+
+  if (
+  [
+    "waterlogging",
+    "water logging",
+    "water log",
+    "flood",
+    "flooding",
+    "drain",
+    "blocked drain",
+    "sewage",
+    "stagnant water",
+    "water"
+  ].some((word) => value.includes(word))
+) {
+  return "Waterlogging";
+}
+
+  return "";
+};
+useEffect(() => {
+  const suggested = getSuggestedCategory(description);
+
+  if (suggested) {
+    setIssue(suggested);
+  }
+}, [description]);
+  const [area, setArea] = useState('')
+  const [ward, setWard] = useState('')
+  const [latitude, setLatitude] = useState('28.6415')
+  const [longitude, setLongitude] = useState('77.3715')
+  const [submitMessage, setSubmitMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/v1/complaints')
+      .then((response) => {
+        if (!response.ok) throw new Error('Failed to fetch complaints')
+        return response.json()
+      })
+      .then((data) => setComplaints(data))
+      .catch((error) => console.error(error))
+  }, [])
+
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/health')
+      .then((response) => {
+        if (!response.ok) throw new Error('Backend unavailable')
+        return response.json()
+      })
+      .then((data) => {
+        setBackendStatus(data.status === 'healthy' ? 'Connected' : 'Unavailable')
+      })
+      .catch(() => setBackendStatus('Disconnected'))
+  }, [])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (
+      !Number.isFinite(Number(latitude)) ||
+      !Number.isFinite(Number(longitude)) ||
+      Number(latitude) < -90 ||
+      Number(latitude) > 90 ||
+      Number(longitude) < -180 ||
+      Number(longitude) > 180
+    ) {
+      setSubmitMessage('Please enter valid coordinates.')
+      return
+    }
+
+    setSubmitMessage('Submitting...')
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch(
+        'http://127.0.0.1:8000/api/v1/complaints',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            issue,
+            description: description,
+            area,
+            ward,
+            latitude: Number(latitude),
+            longitude: Number(longitude),
+          }),
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Submission failed')
+      }
+
+      const newComplaint = await response.json()
+
+      setComplaints((previous) => [newComplaint, ...previous])
+      setArea('')
+      setWard('')
+
+      if (newComplaint.duplicate_warning) {
+        setSubmitMessage(
+          `Warning: Similar complaint already exists! Reference ID: ${newComplaint.duplicate_of}. Distance: ${newComplaint.distance_meters} metres.`
+        )
+      } else {
+        setSubmitMessage('Complaint submitted successfully!')
+      }
+    } catch {
+      setSubmitMessage('Could not submit. Check the backend.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const filteredComplaints = complaints.filter(
+    (item) => filter === 'All' || item.status === filter
   )
 
   const menu = [
@@ -38,6 +167,7 @@ function App() {
         </div>
 
         <div className="city-label">WORKSPACE</div>
+
         <div className="city-selector">
           <span>📍</span>
           <div>
@@ -48,6 +178,7 @@ function App() {
         </div>
 
         <div className="nav-label">MAIN MENU</div>
+
         <nav className="navigation">
           {menu.map((item) => (
             <button
@@ -57,7 +188,9 @@ function App() {
             >
               <span className="nav-icon">{item.icon}</span>
               {item.name}
-              {item.name === 'Live Complaints' && <span className="nav-count">24</span>}
+              {item.name === 'Live Complaints' && (
+                <span className="nav-count">{complaints.length}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -66,10 +199,11 @@ function App() {
           <div className="system-status">
             <span className="status-dot"></span>
             <div>
-              <strong>System Operational</strong>
-              <small>All services running</small>
+              <strong>Backend {backendStatus}</strong>
+              <small>NagarSathi API · Port 8000</small>
             </div>
           </div>
+
           <div className="profile">
             <div className="avatar">AD</div>
             <div>
@@ -83,111 +217,205 @@ function App() {
 
       <main className="main-content">
         <header className="topbar">
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{activePage}</strong></div>
+          <div className="breadcrumb">
+            Workspace <span>/</span> <strong>{activePage}</strong>
+          </div>
+
           <div className="top-actions">
-            <span className="today">◷ &nbsp;27 December 2026</span>
+            <span className="today">◷ &nbsp;29 December 2026</span>
             <button className="notification">♧<i></i></button>
             <div className="top-avatar">AD</div>
           </div>
         </header>
 
         {activePage !== 'Overview' && (
-  <section className="page-content">
-    <div className="insight-banner">
-      <div>
-        <strong>NagarSathi Intelligence</strong>
-        <p>Ghaziabad Smart Civic Infrastructure Platform</p>
-      </div>
-    </div>
+          <section className="page-content">
+            <div className="insight-banner">
+              <div>
+                <strong>NagarSathi Intelligence</strong>
+                <p>Ghaziabad Smart Civic Infrastructure Platform</p>
+              </div>
+            </div>
 
-    
-<div className="panel">
-  <h2>{activePage}</h2>
+            <div className="panel">
+              <h2>{activePage}</h2>
 
-  {activePage === 'Live Complaints' && (
-    <div>
-      <p>Review and monitor reported civic complaints.</p>
-      <p>Total complaints: 24</p>
-      <p>Pending: 12 | In Progress: 8 | Resolved: 4</p>
-      <p>Categories: Road Damage, Garbage, Waterlogging</p>
-      {activePage === 'Live Complaints' && (
-  <div className="live-complaints-table">
-    <div className="complaints-toolbar">
-      <h3>All Reported Complaints</h3>
-      <span>{filteredComplaints.length} Records</span>
-    </div>
+              {activePage === 'Live Complaints' && (
+                <div>
+                  <p>Review and monitor reported civic complaints.</p>
 
-    <div className="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Complaint ID</th>
-            <th>Issue Type</th>
-            <th>Location</th>
-            <th>Date</th>
-            <th>Priority</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredComplaints.map((item) => (
-            <tr key={item.id}>
-              <td>{item.id}</td>
-              <td>{item.issue}</td>
-              <td>{item.area}</td>
-              <td>{item.date}</td>
-              <td>{item.priority}</td>
-              <td>{item.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  </div>
-)}
-    </div>
-  )}
+                  <p>Total complaints: {complaints.length}</p>
 
-  {activePage === 'GIS Intelligence' && (
-    <div>
-      <p>Geographical distribution of civic issues across Ghaziabad.</p>
-      <GhaziabadMap />
-    </div>
-  )}
+                  <p>
+                    Pending: {complaints.filter(c => c.status === 'Pending').length} |
+                    In Progress: {complaints.filter(c => c.status === 'In Progress').length} |
+                    Resolved: {complaints.filter(c => c.status === 'Resolved').length}
+                  </p>
 
-  {activePage === 'Hotspot Analysis' && (
-    <div>
-      <p>Areas with recurring civic problems.</p>
-      <p>High Priority: Indirapuram</p>
-      <p>Medium Priority: Vasundhara</p>
-      <p>Low Priority: Kaushambi</p>
-    </div>
-  )}
+                  <p>Categories: Road Damage, Garbage, Waterlogging</p>
 
-  {activePage === 'Departments' && (
-    <div>
-      <p>Municipal departments and responsibilities.</p>
-      <p>Road Maintenance Department</p>
-      <p>Waste Management Department</p>
-      <p>Drainage Department</p>
-    </div>
-  )}
-</div>
+                  <div className="complaint-form">
+                    <h3>Submit a New Complaint</h3>
 
-  </section>
-)}
+                    <form onSubmit={handleSubmit}>
+                      <label>Complaint Category</label>
+                      <select
+                        value={issue}
+                        onChange={(e) => setIssue(e.target.value)}
+                      >
+                        <option value="Road damage">Road Damage</option>
+                        <option value="Garbage accumulation">Garbage Accumulation</option>
+                        <option value="Waterlogging">Waterlogging</option>
+                      </select>
 
-<section
-  className="page-content"
-  style={{ display: activePage === 'Overview' ? 'block' : 'none' }}
->
+                      <label>Area</label>
+                      <input
+                        value={area}
+                        onChange={(e) => setArea(e.target.value)}
+                        placeholder="Enter area name"
+                        required
+                      />
+                      <label>Description</label>
+<textarea
+  value={description}
+  onChange={(e) => {
+  const text = e.target.value;
+  setDescription(text);
+
+  const suggestion = getSuggestedCategory(text);
+
+  if (suggestion) {
+    setIssue(suggestion);
+  }
+}}
+  placeholder="Describe the problem. Example: A large pothole near the main market..."
+  rows={3}
+  required
+/>
+
+                      <label>Ward</label>
+                      <input
+                        value={ward}
+                        onChange={(e) => setWard(e.target.value)}
+                        placeholder="Example: Ward 42"
+                      />
+
+                      <label>Latitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="-90"
+                        max="90"
+                        value={latitude}
+                        onChange={(e) => {
+  const text = e.target.value;
+  setDescription(text);
+
+  const suggestion = getSuggestedCategory(text);
+
+  if (suggestion) {
+    setIssue(suggestion);
+  }
+}}
+                        required
+                      />
+
+                      <label>Longitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        value={longitude}
+                        onChange={(e) => setLongitude(e.target.value)}
+                        required
+                      />
+
+                      <button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? 'Submitting...' : 'Submit Complaint'}
+                      </button>
+
+                      <p className={`submit-message ${
+                        submitMessage.includes('successfully') ? 'success' :
+                        submitMessage.includes('Warning') ||
+                        submitMessage.includes('failed') ||
+                        submitMessage.includes('Could not') ||
+                        submitMessage.includes('valid') ? 'error' : 'info'
+                      }`}>
+                        {submitMessage}
+                      </p>
+                    </form>
+                  </div>
+
+                  <div className="complaint-list">
+                    <h3>Complaint Records</h3>
+
+                    {complaints.map((complaint) => (
+                      <div className="complaint-card" key={complaint.id}>
+                        <h4>{complaint.id} — {complaint.issue}</h4>
+                        <p>Area: {complaint.area} | {complaint.ward}</p>
+                        <p>Status: {complaint.status}</p>
+                        <p>Priority: {complaint.priority}</p>
+
+                        {complaint.duplicate_warning && (
+                          <p className="duplicate-warning">
+                            Similar complaint detected: {complaint.duplicate_of}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activePage === 'GIS Intelligence' && (
+                <div>
+                  <p>Geographical distribution of civic issues across Ghaziabad.</p>
+                  <GhaziabadMap />
+                </div>
+              )}
+
+              {activePage === 'Hotspot Analysis' && (
+                <div>
+                  <p>Areas with recurring civic problems.</p>
+                  <p>High Priority: Indirapuram</p>
+                  <p>Medium Priority: Vasundhara</p>
+                  <p>Low Priority: Kaushambi</p>
+                  <p className="demo-note">
+                    Illustrative demo data. Automated hotspot analysis is not yet implemented.
+                  </p>
+                </div>
+              )}
+
+              {activePage === 'Departments' && (
+                <div>
+                  <p>Municipal departments and responsibilities.</p>
+                  <p>Road Maintenance Department</p>
+                  <p>Waste Management Department</p>
+                  <p>Drainage Department</p>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section
+          className="page-content"
+          style={{ display: activePage === 'Overview' ? 'block' : 'none' }}
+        >
           <div className="welcome-row">
             <div>
               <div className="eyebrow">SMART CIVIC INFRASTRUCTURE PLATFORM</div>
-              <h1>{activePage === 'Overview' ? 'City Overview' : activePage}</h1>
-              <p>Monitor civic issues, understand urban patterns and improve city services.</p>
+              <h1>City Overview</h1>
+              <p>
+                Monitor civic issues, understand urban patterns and improve city services.
+              </p>
             </div>
-            <button className="report-button" onClick={() => setActivePage('Live Complaints')}>
+
+            <button
+              className="report-button"
+              onClick={() => setActivePage('Live Complaints')}
+            >
               + View complaints
             </button>
           </div>
@@ -196,7 +424,9 @@ function App() {
             <div className="banner-symbol">✦</div>
             <div>
               <strong>Welcome to NagarSathi Intelligence</strong>
-              <p>One unified view of civic complaints and urban infrastructure across Ghaziabad.</p>
+              <p>
+                One unified view of civic complaints and urban infrastructure across Ghaziabad.
+              </p>
             </div>
             <span className="pilot-tag">PILOT CITY · GZB</span>
           </div>
@@ -211,24 +441,39 @@ function App() {
 
           <div className="stats-grid">
             <div className="stat-card">
-              <div className="stat-top"><span>Total complaints</span><span className="stat-icon blue">▤</span></div>
-              <h2>1,284</h2>
-              <div className="stat-note">Across all monitored wards</div>
+              <div className="stat-top">
+                <span>Total complaints</span>
+                <span className="stat-icon blue">▤</span>
+              </div>
+              <h2>{complaints.length}</h2>
+              <div className="stat-note">Records in the database</div>
             </div>
+
             <div className="stat-card">
-              <div className="stat-top"><span>Pending issues</span><span className="stat-icon orange">◷</span></div>
-              <h2>246</h2>
-              <div className="stat-note"><b className="orange-text">Needs attention</b> · Demo data</div>
+              <div className="stat-top">
+                <span>Pending issues</span>
+                <span className="stat-icon orange">◷</span>
+              </div>
+              <h2>{complaints.filter(c => c.status === 'Pending').length}</h2>
+              <div className="stat-note">Needs attention</div>
             </div>
+
             <div className="stat-card">
-              <div className="stat-top"><span>Resolved issues</span><span className="stat-icon green">✓</span></div>
-              <h2>892</h2>
-              <div className="stat-note">Marked resolved in demo</div>
+              <div className="stat-top">
+                <span>Resolved issues</span>
+                <span className="stat-icon green">✓</span>
+              </div>
+              <h2>{complaints.filter(c => c.status === 'Resolved').length}</h2>
+              <div className="stat-note">Marked resolved</div>
             </div>
+
             <div className="stat-card">
-              <div className="stat-top"><span>Priority hotspots</span><span className="stat-icon red">⌖</span></div>
-              <h2>18</h2>
-              <div className="stat-note">Areas requiring review</div>
+              <div className="stat-top">
+                <span>Duplicate warnings</span>
+                <span className="stat-icon red">⌖</span>
+              </div>
+              <h2>{complaints.filter(c => c.duplicate_warning).length}</h2>
+              <div className="stat-note">Requires human review</div>
             </div>
           </div>
 
@@ -239,42 +484,24 @@ function App() {
                   <h2>Geospatial intelligence</h2>
                   <p>Illustrative civic issue distribution · Ghaziabad</p>
                 </div>
-                <button className="small-button" onClick={() => setActivePage('GIS Intelligence')}>Explore GIS ↗</button>
+
+                <button
+                  className="small-button"
+                  onClick={() => setActivePage('GIS Intelligence')}
+                >
+                  Explore GIS ↗
+                </button>
               </div>
 
               <div className="map-preview">
                 <GhaziabadMap />
               </div>
+
               <div className="map-legend">
                 <span><i className="legend-red"></i> High priority</span>
                 <span><i className="legend-yellow"></i> Medium priority</span>
                 <span><i className="legend-green"></i> Low priority</span>
               </div>
-              <div className="stats-grid">
-  <div className="stat-card">
-    <div className="stat-top"><span>Total hotspots</span></div>
-    <h2>3</h2>
-    <div className="stat-note">Detected locations</div>
-  </div>
-
-  <div className="stat-card">
-    <div className="stat-top"><span>High priority</span></div>
-    <h2>1</h2>
-    <div className="stat-note">Requires urgent attention</div>
-  </div>
-
-  <div className="stat-card">
-    <div className="stat-top"><span>Medium priority</span></div>
-    <h2>1</h2>
-    <div className="stat-note">Needs monitoring</div>
-  </div>
-
-  <div className="stat-card">
-    <div className="stat-top"><span>Low priority</span></div>
-    <h2>1</h2>
-    <div className="stat-note">Routine monitoring</div>
-  </div>
-</div>
             </section>
 
             <section className="panel category-panel">
@@ -284,24 +511,45 @@ function App() {
                   <p>Reported complaints by type</p>
                 </div>
               </div>
+
               <div className="category-list">
                 <div className="category-item">
                   <div className="category-icon road">🚧</div>
-                  <div className="category-info"><strong>Road damage</strong><small>Infrastructure</small></div>
-                  <div className="category-value"><strong>486</strong><div className="progress"><i style={{width:'78%'}}></i></div></div>
+                  <div className="category-info">
+                    <strong>Road damage</strong>
+                    <small>Infrastructure</small>
+                  </div>
+                  <div className="category-value">
+                    <strong>{complaints.filter(c => c.issue === 'Road damage').length}</strong>
+                  </div>
                 </div>
+
                 <div className="category-item">
                   <div className="category-icon garbage">🗑️</div>
-                  <div className="category-info"><strong>Garbage</strong><small>Waste management</small></div>
-                  <div className="category-value"><strong>452</strong><div className="progress"><i style={{width:'70%'}}></i></div></div>
+                  <div className="category-info">
+                    <strong>Garbage</strong>
+                    <small>Waste management</small>
+                  </div>
+                  <div className="category-value">
+                    <strong>{complaints.filter(c => c.issue === 'Garbage accumulation').length}</strong>
+                  </div>
                 </div>
+
                 <div className="category-item">
                   <div className="category-icon water">🌊</div>
-                  <div className="category-info"><strong>Waterlogging</strong><small>Drainage</small></div>
-                  <div className="category-value"><strong>346</strong><div className="progress"><i style={{width:'54%'}}></i></div></div>
+                  <div className="category-info">
+                    <strong>Waterlogging</strong>
+                    <small>Drainage</small>
+                  </div>
+                  <div className="category-value">
+                    <strong>{complaints.filter(c => c.issue === 'Waterlogging').length}</strong>
+                  </div>
                 </div>
               </div>
-              <div className="category-footer">All figures shown are illustrative demo data.</div>
+
+              <div className="category-footer">
+                Counts are based on submitted database records.
+              </div>
             </section>
           </div>
 
@@ -311,37 +559,73 @@ function App() {
                 <h2>Recent complaints</h2>
                 <p>Latest reports submitted to the platform</p>
               </div>
+
               <div className="filter-area">
-                <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+                <select
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                >
                   <option>All</option>
                   <option>Pending</option>
                   <option>In Progress</option>
                   <option>Resolved</option>
                 </select>
-                <button className="small-button" onClick={() => setActivePage('Live Complaints')}>View all ↗</button>
+
+                <button
+                  className="small-button"
+                  onClick={() => setActivePage('Live Complaints')}
+                >
+                  View all ↗
+                </button>
               </div>
             </div>
+
             <div className="table-wrap">
               <table>
                 <thead>
-                  <tr><th>COMPLAINT ID</th><th>ISSUE TYPE</th><th>LOCATION</th><th>DATE</th><th>PRIORITY</th><th>STATUS</th></tr>
+                  <tr>
+                    <th>COMPLAINT ID</th>
+                    <th>ISSUE TYPE</th>
+                    <th>LOCATION</th>
+                    <th>PRIORITY</th>
+                    <th>STATUS</th>
+                  </tr>
                 </thead>
+
                 <tbody>
                   {filteredComplaints.map((item) => (
                     <tr key={item.id}>
                       <td className="complaint-id">{item.id}</td>
-                      <td><span className="issue-icon">{item.icon}</span>{item.issue}</td>
-                      <td>{item.area}<small className="ward">{item.ward}</small></td>
-                      <td>{item.date}</td>
-                      <td><span className={`priority ${item.priority.toLowerCase()}`}>{item.priority}</span></td>
-                      <td><span className={`status ${item.status.toLowerCase().replace(' ', '-')}`}>{item.status}</span></td>
+                      <td>{item.issue}</td>
+                      <td>
+                        {item.area}
+                        <small className="ward">{item.ward}</small>
+                      </td>
+                      <td>
+                        <span className={`priority ${(item.priority || 'Medium').toLowerCase()}`}>
+                          {item.priority || 'Medium'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`status ${(item.status || 'Pending').toLowerCase().replace(' ', '-')}`}>
+                          {item.status || 'Pending'}
+                        </span>
+                      </td>
                     </tr>
                   ))}
-                  {filteredComplaints.length === 0 && <tr><td colSpan={6}>No complaints in this category.</td></tr>}
+
+                  {filteredComplaints.length === 0 && (
+                    <tr>
+                      <td colSpan={5}>No complaints in this category.</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
-            <div className="table-footer">Showing {filteredComplaints.length} sample complaints · Synthetic demo records</div>
+
+            <div className="table-footer">
+              Showing {filteredComplaints.length} database records.
+            </div>
           </section>
 
           <footer className="footer">
