@@ -2,10 +2,19 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import GhaziabadMap from './GhaziabadMap'
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend
+} from 'recharts'
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
   const [filter, setFilter] = useState('All')
+  const [priorityFilter, setPriorityFilter] = useState('All')
   const [backendStatus, setBackendStatus] = useState('Checking...')
   const [complaints, setComplaints] = useState<any[]>([])
   const [hotspots, setHotspots] = useState<any[]>([])
@@ -178,9 +187,13 @@ useEffect(() => {
   }
 }
 
-  const filteredComplaints = complaints.filter(
-    (item) => filter === 'All' || item.status === filter
-  )
+  const filteredComplaints = complaints.filter((item) => {
+  const matchesStatus = filter === 'All' || item.status === filter
+  const matchesPriority =
+    priorityFilter === 'All' || item.priority === priorityFilter
+
+  return matchesStatus && matchesPriority
+})
 
   const menu = [
     { name: 'Overview', icon: '◫' },
@@ -190,6 +203,20 @@ useEffect(() => {
     { name: 'Departments', icon: '▦' },
   ]
 
+  const categoryData = [
+  {
+    name: 'Road Damage',
+value: complaints.filter(c => c.issue === 'Road damage').length,
+  },
+  {
+    name: 'Garbage accumulation',
+    value: complaints.filter(c => c.issue === 'Garbage accumulation').length,
+  },
+  {
+    name: 'Waterlogging',
+    value: complaints.filter(c => c.issue === 'Waterlogging').length,
+  },
+]
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -383,9 +410,22 @@ useEffect(() => {
                   </div>
 
                   <div className="complaint-list">
+                    <div className="filter-area">
+  <label>Filter by Priority: </label>
+  <select
+    value={priorityFilter}
+    onChange={(e) => setPriorityFilter(e.target.value)}
+  >
+    <option value="All">All Priorities</option>
+    <option value="Critical">Critical</option>
+    <option value="High">High</option>
+    <option value="Medium">Medium</option>
+    <option value="Low">Low</option>
+  </select>
+</div>
                     <h3>Complaint Records</h3>
 
-                    {complaints.map((complaint) => (
+                    {filteredComplaints.map((complaint) => (
                       <div className="complaint-card" key={complaint.id}>
                         <h4>{complaint.id} — {complaint.issue}</h4>
                         <p>Area: {complaint.area} | {complaint.ward}</p>
@@ -415,17 +455,36 @@ useEffect(() => {
               {activePage === 'Hotspot Analysis' && (
                 <div>
                   {hotspots.length > 0 ? (
-  <div>
-    {hotspots.map((hotspot, index) => (
-      <div key={index} className="hotspot-card">
-        <h3>Hotspot #{hotspot.hotspot_id}</h3>
-        <p><strong>Complaints:</strong> {hotspot.complaint_count}</p>
-        <p><strong>Issues:</strong> {hotspot.issues.join(", ")}</p>
-        <p><strong>Latitude:</strong> {hotspot.latitude}</p>
-        <p><strong>Longitude:</strong> {hotspot.longitude}</p>
+  <div className="hotspot-grid">
+  {hotspots.map((hotspot, index) => (
+    <div key={index} className="hotspot-card">
+      <div className="hotspot-card-header">
+        <span className="hotspot-label">DETECTED HOTSPOT</span>
+        <span className="hotspot-status">Needs Attention</span>
       </div>
-    ))}
-  </div>
+
+      <h2>Hotspot #{hotspot.hotspot_id}</h2>
+
+      <div className="hotspot-count">
+        <strong>{hotspot.complaint_count}</strong>
+        <span>Complaints detected</span>
+      </div>
+
+      <div className="hotspot-details">
+        <p><strong>Issue categories:</strong> {hotspot.issues.join(", ")}</p>
+        <p><strong>Latitude:</strong> {Number(hotspot.latitude).toFixed(5)}</p>
+        <p><strong>Longitude:</strong> {Number(hotspot.longitude).toFixed(5)}</p>
+      </div>
+
+      <button
+        className="small-button"
+        onClick={() => setActivePage("GIS Intelligence")}
+      >
+        View on GIS Map →
+      </button>
+    </div>
+  ))}
+</div>
 ) : (
   <p>No hotspot data available yet.</p>
 )}
@@ -592,6 +651,32 @@ useEffect(() => {
                   </div>
                 </div>
               </div>
+              <div className="category-chart">
+  <h3>Complaint Distribution</h3>
+
+  <ResponsiveContainer width="100%" height={260}>
+    <PieChart>
+      <Pie
+        data={categoryData}
+        dataKey="value"
+        nameKey="name"
+        cx="50%"
+        cy="50%"
+        outerRadius={85}
+        label
+      >
+        {categoryData.map((entry, index) => (
+          <Cell
+            key={entry.name}
+            fill={['#2563eb', '#f97316', '#14b8a6'][index % 3]}
+          />
+        ))}
+      </Pie>
+      <Tooltip />
+      <Legend />
+    </PieChart>
+  </ResponsiveContainer>
+</div>
 
               <div className="category-footer">
                 Counts are based on submitted database records.
@@ -616,6 +701,16 @@ useEffect(() => {
                   <option>In Progress</option>
                   <option>Resolved</option>
                 </select>
+                <select
+  value={priorityFilter}
+  onChange={(e) => setPriorityFilter(e.target.value)}
+>
+  <option value="All">All Priorities</option>
+  <option value="Critical">Critical</option>
+  <option value="High">High</option>
+  <option value="Medium">Medium</option>
+  <option value="Low">Low</option>
+</select>
 
                 <button
                   className="small-button"

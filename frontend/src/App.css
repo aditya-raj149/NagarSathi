@@ -1111,3 +1111,74 @@ font-weight: 600;
   background-color: #dcfce7;
   color: #15803d;
 }
+/* Hotspot Analysis Dashboard */
+.hotspot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.hotspot-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+.hotspot-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.hotspot-label {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.hotspot-status {
+  background: #fff1f2;
+  color: #be123c;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.hotspot-card h2 {
+  color: #0f172a;
+  margin-bottom: 18px;
+}
+
+.hotspot-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eff6ff;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.hotspot-count strong {
+  font-size: 32px;
+  color: #2563eb;
+}
+
+.hotspot-count span {
+  color: #475569;
+  font-size: 14px;
+}
+
+.hotspot-details {
+  color: #475569;
+  line-height: 1.8;
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+}
