@@ -355,7 +355,9 @@ useEffect(() => {
                         <h4>{complaint.id} — {complaint.issue}</h4>
                         <p>Area: {complaint.area} | {complaint.ward}</p>
                         <p>Status: {complaint.status}</p>
-                        <p>Priority: {complaint.priority}</p>
+                        <p className={`priority-badge priority-${complaint.priority?.toLowerCase()}`}>
+  Priority: {complaint.priority}
+</p>
 
                         {complaint.duplicate_warning && (
                           <p className="duplicate-warning">
