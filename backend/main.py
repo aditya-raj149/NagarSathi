@@ -33,6 +33,37 @@ def calculate_distance(lat1, lon1, lat2, lon2):
     return earth_radius * c
 
 
+# Calculate automatic complaint priority
+def calculate_priority(issue, description):
+    text = f"{issue} {description}".lower()
+
+    critical_keywords = [
+        "emergency",
+        "accident",
+        "dangerous",
+        "life threatening",
+        "collapsed"
+    ]
+
+    high_keywords = [
+        "severe",
+        "major",
+        "overflowing",
+        "blocked drain",
+        "deep pothole",
+        "flooding"
+    ]
+
+    if any(word in text for word in critical_keywords):
+        return "Critical"
+
+    if any(word in text for word in high_keywords):
+        return "High"
+
+    if issue.lower() == "waterlogging":
+        return "High"
+
+    return "Medium"
 # Find similar complaints submitted within 100 metres in the last 7 days
 def find_duplicate_complaint(db, issue, latitude, longitude):
     cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
@@ -161,6 +192,7 @@ def create_complaint(
     )
 
     # Create and save the new complaint
+    priority = calculate_priority(payload.issue, payload.description)
     complaint = Complaint(
         complaint_id=f"NGZ-{uuid4().hex[:6].upper()}",
         issue=payload.issue,
@@ -168,7 +200,7 @@ def create_complaint(
         area=payload.area,
         ward=payload.ward,
         status="Pending",
-        priority="Medium",
+        priority=priority,
         latitude=payload.latitude,
         longitude=payload.longitude,
         location=WKTElement(
