@@ -369,16 +369,7 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                         min="-90"
                         max="90"
                         value={latitude}
-                        onChange={(e) => {
-  const text = e.target.value;
-  setDescription(text);
-
-  const suggestion = getSuggestedCategory(text);
-
-  if (suggestion) {
-    setIssue(suggestion);
-  }
-}}
+                        onChange={(e) => setLatitude(e.target.value)}
                         required
                       />
 
@@ -492,17 +483,70 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                 </div>
               )}
 
-              {activePage === 'Departments' && (
-                <div>
-                  <p>Municipal departments and responsibilities.</p>
-                  <p>Road Maintenance Department</p>
-                  <p>Waste Management Department</p>
-                  <p>Drainage Department</p>
-                </div>
-              )}
+              
+{activePage === 'Departments' && (
+  <section className="panel">
+    <div className="panel-heading">
+      <div>
+        <h2>Municipal Departments</h2>
+        <p>Live complaint distribution by department</p>
+      </div>
+    </div>
+
+    <div className="category-list">
+      {[
+        {
+          name: 'Road Maintenance Department',
+          issue: 'road damage',
+          responsibility: 'Potholes, damaged roads and infrastructure',
+          icon: '🛣️',
+        },
+        {
+          name: 'Waste Management Department',
+          issue: 'garbage accumulation',
+          responsibility: 'Garbage collection and waste disposal',
+          icon: '🗑️',
+        },
+        {
+          name: 'Drainage Department',
+          issue: 'waterlogging',
+          responsibility: 'Blocked drains and waterlogging',
+          icon: '🌊',
+        },
+      ].map((department) => {
+        const departmentComplaints = complaints.filter(
+          (c) => c.issue?.toLowerCase() === department.issue
+        )
+
+        const pending = departmentComplaints.filter(
+          (c) => c.status === 'Pending'
+        ).length
+
+        return (
+          <div className="category-item" key={department.name}>
+            <div className="category-icon">
+              {department.icon}
             </div>
-          </section>
-        )}
+
+            <div className="category-info">
+              <strong>{department.name}</strong>
+              <small>{department.responsibility}</small>
+            </div>
+
+            <div className="category-value">
+              <strong>{departmentComplaints.length}</strong>
+              <small>Total complaints</small>
+              <small>{pending} Pending</small>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  </section>
+)}
+              </div>
+            </section>
+          )}
 
         <section
           className="page-content"

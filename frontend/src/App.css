@@ -658,11 +658,24 @@ button {
 }
 
 .category-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr) 150px;
   align-items: center;
-  gap: 10px;
-  padding: 15px 0;
+  gap: 20px;
+  padding: 20px 10px;
   border-bottom: 1px solid #f0f2f5;
+}
+
+.category-info {
+  min-width: 0;
+  text-align: left;
+}
+
+.category-item > div:last-child {
+  text-align: right;
+  line-height: 1.8;
+  font-size: 14px;
+  color: #475569;
 }
 
 .category-icon {
@@ -1181,4 +1194,19 @@ font-weight: 600;
   line-height: 1.8;
   margin-bottom: 20px;
   overflow-wrap: anywhere;
+}
+.category-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: right;
+}
+
+.category-value strong,
+.category-value small {
+  display: block;
+  white-space: nowrap;
 }
