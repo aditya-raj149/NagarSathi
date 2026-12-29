@@ -12,6 +12,7 @@ export default function GhaziabadMap() {
   const mapContainer = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
+  async function initializeMap() {
     if (!mapContainer.current) return
 
     const map = new MapLibreMap({
@@ -42,33 +43,94 @@ export default function GhaziabadMap() {
 
     map.addControl(new NavigationControl(), 'top-right')
 
-    const complaints = [
-      { lng: 77.4538, lat: 28.6692, color: '#ef4444', title: 'High Priority: Road Damage', area: 'Indirapuram' },
-{ lng: 77.4410, lat: 28.6750, color: '#f59e0b', title: 'Medium Priority: Garbage', area: 'Vasundhara' },
-{ lng: 77.4650, lat: 28.6600, color: '#22c55e', title: 'Low Priority: Waterlogging', area: 'Kaushambi' }
-    ]
+    const complaints = await fetch(
+  'http://127.0.0.1:8000/api/v1/complaints'
+).then((response) => response.json())
 
-    complaints.forEach((item) => {
+complaints.forEach((item: {
+  latitude: number
+  longitude: number
+  id: string
+  issue: string
+  area: string
+  priority: string
+}) => {
+  const colors: Record<string, string> = {
+    Critical: '#dc2626',
+    High: '#f97316',
+    Medium: '#2563eb',
+    Low: '#16a34a',
+  }
+
+  const marker = document.createElement('div')
+  marker.style.width = '18px'
+  marker.style.height = '18px'
+  marker.style.borderRadius = '50%'
+  marker.style.backgroundColor = colors[item.priority] || '#64748b'
+  marker.style.border = '3px solid white'
+  marker.style.boxShadow = '0 2px 8px #0005'
+
+  new Marker({ element: marker })
+    .setLngLat([item.longitude, item.latitude])
+    .setPopup(
+      new Popup().setHTML(
+        `<strong>${item.issue}</strong><br/>
+        ID: ${item.id}<br/>
+        Area: ${item.area}<br/>
+        Priority: ${item.priority}`
+      )
+    )
+    .addTo(map)
+})
+
+    
+
+    // Load detected hotspots from backend
+fetch('http://127.0.0.1:8000/api/v1/hotspots')
+  .then((response) => response.json())
+  .then((hotspots) => {
+    hotspots.forEach((hotspot: {
+      hotspot_id: number
+      complaint_count: number
+      latitude: number
+      longitude: number
+      issues: string[]
+    }) => {
       const marker = document.createElement('div')
-      marker.style.width = '18px'
-      marker.style.height = '18px'
+
+      marker.style.width = '32px'
+      marker.style.height = '32px'
       marker.style.borderRadius = '50%'
-      marker.style.backgroundColor = item.color
-      marker.style.border = '3px solid white'
-      marker.style.boxShadow = '0 2px 8px #0005'
+      marker.style.backgroundColor = '#dc2626'
+      marker.style.border = '4px solid white'
+      marker.style.boxShadow = '0 0 15px #dc2626'
+      marker.style.cursor = 'pointer'
 
       new Marker({ element: marker })
-        .setLngLat([item.lng, item.lat])
-.setPopup(
-  new Popup().setHTML(
-    `<strong>${item.title}</strong><br/>Area: ${item.area}<br/>Coordinates: ${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}`
-  )
-)
+        .setLngLat([hotspot.longitude, hotspot.latitude])
+        .setPopup(
+          new Popup().setHTML(
+            `<strong>Hotspot #${hotspot.hotspot_id}</strong>
+            <br/>Complaints: ${hotspot.complaint_count}
+            <br/>Issues: ${hotspot.issues.join(', ')}`
+          )
+        )
         .addTo(map)
     })
+  })
+  .catch((error) => {
+    console.error('Failed to load hotspots:', error)
+  })
+        }
 
-    return () => map.remove()
-  }, [])
+    initializeMap()
+
+return () => {
+  if (mapContainer.current) {
+    mapContainer.current.innerHTML = ''
+  }
+}
+}, [])
 
   return (
     <div

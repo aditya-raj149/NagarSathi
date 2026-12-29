@@ -10,6 +10,8 @@ from uuid import uuid4
 from geoalchemy2 import WKTElement
 from math import radians, sin, cos, sqrt, atan2
 from datetime import datetime, timedelta, timezone
+from sklearn.cluster import DBSCAN
+import numpy as np
 
 
 # Calculate distance between two geographical coordinates
@@ -64,6 +66,58 @@ def calculate_priority(issue, description):
         return "High"
 
     return "Medium"
+# Detect geographic complaint hotspots using DBSCAN
+def detect_hotspots(db):
+    complaints = db.query(Complaint).all()
+
+    if len(complaints) < 3:
+        return []
+
+    coordinates = np.radians([
+        [c.latitude, c.longitude]
+        for c in complaints
+    ])
+
+    earth_radius_km = 6371.0088
+    epsilon = 0.5 / earth_radius_km
+
+    clustering = DBSCAN(
+        eps=epsilon,
+        min_samples=3,
+        metric="haversine"
+    ).fit(coordinates)
+
+    hotspots = {}
+
+    for complaint, label in zip(complaints, clustering.labels_):
+        if label == -1:
+            continue
+
+        if label not in hotspots:
+            hotspots[label] = {
+                "complaint_count": 0,
+                "latitude": [],
+                "longitude": [],
+                "issues": []
+            }
+
+        hotspots[label]["complaint_count"] += 1
+        hotspots[label]["latitude"].append(complaint.latitude)
+        hotspots[label]["longitude"].append(complaint.longitude)
+        hotspots[label]["issues"].append(complaint.issue)
+
+    results = []
+
+    for hotspot_id, data in hotspots.items():
+        results.append({
+            "hotspot_id": int(hotspot_id) + 1,
+            "complaint_count": data["complaint_count"],
+            "latitude": sum(data["latitude"]) / len(data["latitude"]),
+            "longitude": sum(data["longitude"]) / len(data["longitude"]),
+            "issues": list(set(data["issues"]))
+        })
+
+    return results
 # Find similar complaints submitted within 100 metres in the last 7 days
 def find_duplicate_complaint(db, issue, latitude, longitude):
     cutoff_date = datetime.now(timezone.utc) - timedelta(days=7)
@@ -158,6 +212,9 @@ def get_complaints(db: Session = Depends(get_db)):
         }
         for c in records
     ]
+@app.get("/api/v1/hotspots")
+def get_hotspots(db: Session = Depends(get_db)):
+    return detect_hotspots(db)
 
 
 @app.get("/api/v1/db-check")

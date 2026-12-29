@@ -8,6 +8,7 @@ function App() {
   const [filter, setFilter] = useState('All')
   const [backendStatus, setBackendStatus] = useState('Checking...')
   const [complaints, setComplaints] = useState<any[]>([])
+  const [hotspots, setHotspots] = useState<any[]>([])
   const [issue, setIssue] = useState('Road damage')
   const [description, setDescription] = useState("");
   const getSuggestedCategory = (text: string) => {
@@ -71,7 +72,15 @@ useEffect(() => {
       .then((data) => setComplaints(data))
       .catch((error) => console.error(error))
   }, [])
-
+  useEffect(() => {
+    fetch('http://127.0.0.1:8000/api/v1/hotspots')
+      .then((response) => {
+        if (!response.ok) throw new Error('Failed to fetch hotspots')
+        return response.json()
+      })
+      .then((data) => setHotspots(data))
+      .catch((error) => console.error('Hotspot fetch error:', error))
+  }, [])
   useEffect(() => {
     fetch('http://127.0.0.1:8000/health')
       .then((response) => {
@@ -379,13 +388,22 @@ useEffect(() => {
 
               {activePage === 'Hotspot Analysis' && (
                 <div>
-                  <p>Areas with recurring civic problems.</p>
-                  <p>High Priority: Indirapuram</p>
-                  <p>Medium Priority: Vasundhara</p>
-                  <p>Low Priority: Kaushambi</p>
-                  <p className="demo-note">
-                    Illustrative demo data. Automated hotspot analysis is not yet implemented.
-                  </p>
+                  {hotspots.length > 0 ? (
+  <div>
+    {hotspots.map((hotspot, index) => (
+      <div key={index} className="hotspot-card">
+        <h3>Hotspot #{hotspot.hotspot_id}</h3>
+        <p><strong>Complaints:</strong> {hotspot.complaint_count}</p>
+        <p><strong>Issues:</strong> {hotspot.issues.join(", ")}</p>
+        <p><strong>Latitude:</strong> {hotspot.latitude}</p>
+        <p><strong>Longitude:</strong> {hotspot.longitude}</p>
+      </div>
+    ))}
+  </div>
+) : (
+  <p>No hotspot data available yet.</p>
+)}
+                  
                 </div>
               )}
 
