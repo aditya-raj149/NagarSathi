@@ -88,39 +88,40 @@ complaints.forEach((item: {
     // Load detected hotspots from backend
 fetch('http://127.0.0.1:8000/api/v1/hotspots')
   .then((response) => response.json())
-  .then((hotspots) => {
-    hotspots.forEach((hotspot: {
-      hotspot_id: number
-      complaint_count: number
-      latitude: number
-      longitude: number
-      issues: string[]
-    }) => {
-      const marker = document.createElement('div')
+// Load detected hotspots from backend
+const hotspots = await fetch(
+  'http://127.0.0.1:8000/api/v1/hotspots'
+).then((response) => response.json())
 
-      marker.style.width = '32px'
-      marker.style.height = '32px'
-      marker.style.borderRadius = '50%'
-      marker.style.backgroundColor = '#dc2626'
-      marker.style.border = '4px solid white'
-      marker.style.boxShadow = '0 0 15px #dc2626'
-      marker.style.cursor = 'pointer'
+hotspots.forEach((hotspot: {
+  hotspot_id: number
+  complaint_count: number
+  latitude: number
+  longitude: number
+  issues: string[]
+}) => {
+  const marker = document.createElement('div')
 
-      new Marker({ element: marker })
-        .setLngLat([hotspot.longitude, hotspot.latitude])
-        .setPopup(
-          new Popup().setHTML(
-            `<strong>Hotspot #${hotspot.hotspot_id}</strong>
-            <br/>Complaints: ${hotspot.complaint_count}
-            <br/>Issues: ${hotspot.issues.join(', ')}`
-          )
-        )
-        .addTo(map)
-    })
-  })
-  .catch((error) => {
-    console.error('Failed to load hotspots:', error)
-  })
+  marker.style.width = '34px'
+  marker.style.height = '34px'
+  marker.style.borderRadius = '50%'
+  marker.style.backgroundColor = '#dc2626'
+  marker.style.border = '4px solid white'
+  marker.style.boxShadow = '0 0 18px #dc2626'
+  marker.style.cursor = 'pointer'
+
+  new Marker({ element: marker })
+    .setLngLat([hotspot.longitude, hotspot.latitude])
+    .setPopup(
+      new Popup().setHTML(
+        `<strong>Hotspot #${hotspot.hotspot_id}</strong>
+        <br/>Complaints: ${hotspot.complaint_count}
+        <br/>Issues: ${hotspot.issues.join(', ')}
+        <br/>Location: ${hotspot.latitude.toFixed(5)}, ${hotspot.longitude.toFixed(5)}`
+      )
+    )
+    .addTo(map)
+})
         }
 
     initializeMap()
