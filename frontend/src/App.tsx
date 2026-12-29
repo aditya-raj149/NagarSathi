@@ -151,6 +151,32 @@ useEffect(() => {
       setIsSubmitting(false)
     }
   }
+  const handleStatusChange = async (complaintId: string, status: string) => {
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/status?status=${encodeURIComponent(status)}`,
+      {
+        method: 'PATCH',
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Status update failed')
+    }
+
+    setComplaints((previous) =>
+      previous.map((complaint) =>
+        complaint.id === complaintId
+          ? { ...complaint, status }
+          : complaint
+      )
+    )
+
+  } catch (error) {
+    alert('Could not update complaint status.')
+    console.error(error)
+  }
+}
 
   const filteredComplaints = complaints.filter(
     (item) => filter === 'All' || item.status === filter
@@ -627,10 +653,15 @@ useEffect(() => {
                         </span>
                       </td>
                       <td>
-                        <span className={`status ${(item.status || 'Pending').toLowerCase().replace(' ', '-')}`}>
-                          {item.status || 'Pending'}
-                        </span>
-                      </td>
+  <select
+    value={item.status || 'Pending'}
+    onChange={(e) => handleStatusChange(item.id, e.target.value)}
+  >
+    <option value="Pending">Pending</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Resolved">Resolved</option>
+  </select>
+</td>
                     </tr>
                   ))}
 

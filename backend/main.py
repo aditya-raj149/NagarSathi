@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -212,6 +212,39 @@ def get_complaints(db: Session = Depends(get_db)):
         }
         for c in records
     ]
+@app.patch("/api/v1/complaints/{complaint_id}/status")
+def update_complaint_status(
+    complaint_id: str,
+    status: str,
+    db: Session = Depends(get_db)
+):
+    allowed_statuses = ["Pending", "In Progress", "Resolved"]
+
+    if status not in allowed_statuses:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid status"
+        )
+
+    complaint = db.query(Complaint).filter(
+        Complaint.complaint_id == complaint_id
+    ).first()
+
+    if not complaint:
+        raise HTTPException(
+            status_code=404,
+            detail="Complaint not found"
+        )
+
+    complaint.status = status
+    db.commit()
+    db.refresh(complaint)
+
+    return {
+        "message": "Complaint status updated successfully",
+        "complaint_id": complaint.complaint_id,
+        "status": complaint.status
+    }
 @app.get("/api/v1/hotspots")
 def get_hotspots(db: Session = Depends(get_db)):
     return detect_hotspots(db)
