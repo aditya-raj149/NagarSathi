@@ -10,6 +10,7 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts'
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
@@ -112,7 +113,7 @@ useEffect(() => {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/api/v1/complaints')
+     fetch(`${API_URL}/api/v1/complaints`)
       .then((response) => {
         if (!response.ok) throw new Error('Failed to fetch complaints')
         return response.json()
@@ -124,7 +125,7 @@ useEffect(() => {
       .catch((error) => console.error(error))
   }, [])
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/api/v1/hotspots')
+    fetch(`${API_URL}/api/v1/hotspots`)
       .then((response) => {
         if (!response.ok) throw new Error('Failed to fetch hotspots')
         return response.json()
@@ -133,7 +134,7 @@ useEffect(() => {
       .catch((error) => console.error('Hotspot fetch error:', error))
   }, [])
   useEffect(() => {
-    fetch('http://127.0.0.1:8000/health')
+    fetch(`${API_URL}/health`)
       .then((response) => {
         if (!response.ok) throw new Error('Backend unavailable')
         return response.json()
@@ -174,7 +175,7 @@ if (photo) {
   });
 }
       const response = await fetch(
-        'http://127.0.0.1:8000/api/v1/complaints',
+        `${API_URL}/api/v1/complaints`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -217,7 +218,7 @@ if (photo) {
   try {
    
     const response = await fetch(
-      `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/status?status=${encodeURIComponent(status)}`,
+      `${API_URL}/api/v1/complaints/${encodeURIComponent(complaintId)}/status?status=${encodeURIComponent(status)}`,
       {
         method: 'PATCH',
       }
@@ -249,7 +250,7 @@ const handleDepartmentChange = async (
   try {
  
     const response = await fetch(
-      `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/assign?department=${encodeURIComponent(department)}`,
+      `${API_URL}/api/v1/complaints/${encodeURIComponent(complaintId)}/assign?department=${encodeURIComponent(department)}`,
       { method: 'PATCH' }
     );
 
