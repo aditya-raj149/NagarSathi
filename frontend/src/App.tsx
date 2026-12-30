@@ -20,6 +20,42 @@ function App() {
   const [hotspots, setHotspots] = useState<any[]>([])
   const [issue, setIssue] = useState('Road damage')
   const [description, setDescription] = useState("");
+  const [language, setLanguage] = useState("en-IN");
+const [isListening, setIsListening] = useState(false);
+
+const startVoiceInput = () => {
+  const SpeechRecognition =
+    (window as any).SpeechRecognition ||
+    (window as any).webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice input is not supported in this browser. Please use Chrome.");
+    return;
+  }
+
+  setIsListening(true);
+  const recognition = new SpeechRecognition();
+  recognition.lang = language;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onresult = (event: any) => {
+  const result = event.results[event.resultIndex];
+
+  if (result.isFinal) {
+    const transcript = result[0].transcript.trim();
+
+    setDescription((prev) =>
+      prev ? prev + " " + transcript : transcript
+    );
+  }
+};
+
+  recognition.onerror = () => setIsListening(false);
+  recognition.onend = () => setIsListening(false);
+
+  recognition.start();
+};
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const getSuggestedCategory = (text: string) => {
@@ -399,6 +435,23 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                         required
                       />
                       <label>Description</label>
+                      <div style={{ display: "flex", gap: "10px", margin: "10px 0" }}>
+  <select
+    value={language}
+    onChange={(e) => setLanguage(e.target.value)}
+  >
+    <option value="en-IN">English</option>
+    <option value="hi-IN">Hindi</option>
+  </select>
+
+  <button
+    type="button"
+    onClick={startVoiceInput}
+    disabled={isListening}
+  >
+    {isListening ? "Listening..." : "🎤 Speak"}
+  </button>
+</div>
 <textarea
   value={description}
   onChange={(e) => {
