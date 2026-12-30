@@ -168,7 +168,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
+from database import Base, engine
+Base.metadata.create_all(bind=engine)
 
 @app.get("/")
 def home():
