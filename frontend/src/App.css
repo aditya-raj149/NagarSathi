@@ -1210,3 +1210,698 @@ font-weight: 600;
   display: block;
   white-space: nowrap;
 }
+
+/* Improve heading visibility across the dashboard */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #1e293b !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+/* NagarSathi Premium Admin Dashboard Upgrade */
+
+.stat-card,
+.panel,
+.hotspot-card,
+.live-complaints-table {
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 5px 18px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover,
+.panel:hover,
+.hotspot-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.09);
+}
+
+.stat-top {
+  color: #475569;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.section-heading h2,
+.panel-heading h2 {
+  color: #172b46;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.section-heading p,
+.panel-heading p {
+  color: #64748b;
+  font-size: 11px;
+}
+
+thead {
+  background: #edf3fa;
+}
+
+th {
+  color: #334155;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+td {
+  color: #334155;
+  font-size: 12px;
+}
+
+.nav-item {
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  transform: translateX(3px);
+}
+
+.report-button {
+  border-radius: 9px;
+  font-size: 12px;
+  padding: 12px 18px;
+}
+
+.page-content {
+  padding-top: 38px;
+}
+
+/* Dashboard spacing and readability */
+
+.page-content {
+  padding: 38px 40px 28px;
+}
+
+.stats-grid {
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  padding: 22px;
+  min-height: 145px;
+}
+
+.stat-top {
+  font-size: 12px;
+}
+
+.stat-note {
+  font-size: 10px;
+}
+
+.dashboard-grid {
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.panel-heading {
+  padding: 22px 22px 16px;
+}
+
+.category-item {
+  padding: 24px 10px;
+}
+
+.category-info strong {
+  font-size: 12px;
+}
+
+.category-info small {
+  font-size: 10px;
+}
+
+.category-value strong {
+  font-size: 14px;
+}
+
+.map-legend {
+  font-size: 10px;
+}
+
+/* Improve NagarSathi sidebar branding */
+
+.brand h2 {
+  color: #ffffff !important;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.brand span {
+  color: #9aabc2;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+
+.brand-icon {
+  box-shadow: 0 4px 14px rgba(22, 184, 199, 0.25);
+}
+
+/* KPI card alignment */
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.stat-top > span:first-child {
+  min-width: 0;
+}
+
+.stat-icon {
+  flex-shrink: 0;
+}
+
+.stat-card h2 {
+  margin-top: 16px;
+  font-size: 30px;
+}
+
+@media (max-width: 1050px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Issue categories panel refinement */
+
+.category-item {
+  grid-template-columns: 40px minmax(0, 1fr) 65px;
+  gap: 14px;
+  padding: 22px 8px;
+}
+
+.category-info strong {
+  font-size: 12px;
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.category-item > div:last-child {
+  font-size: 12px;
+  text-align: right;
+}
+
+.category-value {
+  width: auto;
+  min-width: 0;
+}
+
+.category-value strong {
+  font-size: 15px;
+}
+
+.category-info small {
+  font-size: 10px;
+}
+
+/* NagarSathi interaction polish */
+
+button,
+.nav-item,
+.small-button,
+.report-button {
+  transition: all 0.22s ease;
+}
+
+.report-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(35, 121, 209, 0.25);
+}
+
+.small-button:hover {
+  transform: translateY(-2px);
+}
+
+.nav-item.active {
+  background: linear-gradient(100deg, #233f65, #1e3859);
+  box-shadow: inset 3px 0 #38a7ff,
+              0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.stat-card,
+.panel,
+.hotspot-card {
+  transition: transform 0.22s ease,
+              box-shadow 0.22s ease,
+              border-color 0.22s ease;
+}
+
+.stat-card:hover,
+.panel:hover,
+.hotspot-card:hover {
+  border-color: #cbdcf0;
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(37, 121, 209, 0.25);
+  outline-offset: 2px;
+}
+
+/* NagarSathi - Live Complaints page */
+
+.live-complaints-table {
+  margin-top: 22px;
+  padding: 26px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+}
+
+.live-complaints-table h3 {
+  color: #172b46 !important;
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.live-complaints-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 850px;
+}
+
+.live-complaints-table thead th {
+  background: #f1f5fa;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 16px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.live-complaints-table tbody td {
+  padding: 17px 14px;
+  color: #334155;
+  font-size: 12px;
+  border-bottom: 1px solid #edf1f6;
+  vertical-align: middle;
+}
+
+.live-complaints-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.live-complaints-table tbody tr:hover {
+  background: #f5f9ff;
+}
+
+.live-complaints-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.live-complaints-table select {
+  padding: 8px 10px;
+  border: 1px solid #dbe4ef;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 11px;
+  outline: none;
+}
+
+.live-complaints-table select:focus {
+  border-color: #3789dd;
+  box-shadow: 0 0 0 3px rgba(55, 137, 221, 0.12);
+}
+
+@media (max-width: 768px) {
+  .live-complaints-table {
+    padding: 14px;
+    overflow-x: auto;
+  }
+}
+
+/* Professional complaint submission form */
+
+.complaint-form {
+  max-width: 850px;
+  width: 100%;
+  margin: 28px auto;
+  padding: 32px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.05);
+  text-align: left;
+}
+
+.complaint-form h3 {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 28px;
+}
+
+.complaint-form label {
+  text-align: left;
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin: 18px 0 8px;
+}
+
+.complaint-form input,
+.complaint-form select,
+.complaint-form textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #dbe3ed;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  text-align: left;
+}
+
+.complaint-form textarea {
+  min-height: 125px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+.complaint-form input:focus,
+.complaint-form select:focus,
+.complaint-form textarea:focus {
+  background: #ffffff;
+  border-color: #3187d5;
+  box-shadow: 0 0 0 3px rgba(49, 135, 213, 0.12);
+}
+
+.complaint-form button {
+  min-height: 46px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .complaint-form {
+    padding: 18px;
+  }
+}
+/* Live Complaints - Premium Styling */
+
+.live-complaints-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.live-complaints-page > div:first-child {
+  background: linear-gradient(135deg, #eff6ff, #ffffff);
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 4px;
+}
+
+.live-complaints-page .complaint-form {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.live-complaints-page .complaint-form h3 {
+  font-size: 22px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.live-complaints-page .complaint-form label {
+  display: block;
+  font-weight: 600;
+  color: #334155;
+  margin: 16px 0 8px;
+}
+
+.live-complaints-page .complaint-form input,
+.live-complaints-page .complaint-form select,
+.live-complaints-page .complaint-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 13px 14px;
+  background: #f8fafc;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.live-complaints-page .complaint-form input:focus,
+.live-complaints-page .complaint-form select:focus,
+.live-complaints-page .complaint-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.live-complaints-page .complaint-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.live-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.live-summary-card {
+  min-height: 175px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.live-summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
+}
+
+.live-summary-card span {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.live-summary-card h3 {
+  font-size: 30px;
+  margin: 10px 0 5px;
+}
+
+.live-summary-card small {
+  color: #94a3b8;
+}
+
+.live-summary-card.pending {
+  border-left: 4px solid #f59e0b;
+}
+
+.live-summary-card.progress {
+  border-left: 4px solid #3b82f6;
+}
+
+.live-summary-card.resolved {
+  border-left: 4px solid #10b981;
+}
+
+@media (max-width: 900px) {
+  .live-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Premium complaint workspace layout */
+.complaint-workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.5fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.complaint-workspace .complaint-form,
+.complaint-workspace .complaint-list {
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.complaint-workspace .complaint-list {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+@media (max-width: 900px) {
+  .complaint-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+/* Restore Live Complaints vertical layout */
+.complaint-workspace {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 24px !important;
+}
+
+.complaint-workspace .complaint-form,
+.complaint-workspace .complaint-list {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* Premium Complaint Record Cards */
+.complaint-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 22px;
+  margin: 16px 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.complaint-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.10);
+}
+
+.complaint-card h4 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 12px;
+}
+
+.complaint-card p {
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.complaint-card img {
+  display: block;
+  max-width: 220px;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin: 12px 0;
+  border: 1px solid #e2e8f0;
+}
+
+/* Improve complaint card alignment */
+.complaint-card {
+  text-align: left;
+}
+
+.complaint-card h4 {
+  text-align: left;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.complaint-card p {
+  text-align: left;
+  margin: 8px 0;
+}
+
+.complaint-card img {
+  margin: 14px 0;
+}
+
+.complaint-card select {
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #f8fafc;
+/* Refined priority badges */
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+}
+
+.priority-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.priority-high {
+  background: #ffedd5;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+.priority-medium {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+.priority-low {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+  color: #1e293b;
+}

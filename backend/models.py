@@ -1,5 +1,5 @@
 
-from sqlalchemy import Column, Integer, String, DateTime, Float
+from sqlalchemy import Column, Integer, String, DateTime, Float, Text
 from sqlalchemy.sql import func
 from geoalchemy2 import Geometry
 
@@ -21,5 +21,7 @@ class Complaint(Base):
     assigned_department = Column(String, nullable=True)
     latitude = Column(Float, nullable=False)
     longitude = Column(Float, nullable=False)
+    photo_url = Column(String, nullable=True)
     location = Column(Geometry("POINT", srid=4326))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    photo_data = Column(Text, nullable=True)

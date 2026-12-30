@@ -8,3 +8,5 @@ class ComplaintCreate(BaseModel):
     ward: str | None = None
     latitude: float
     longitude: float
+    photo_url: str | None = None
+    photo_data: str | None = None

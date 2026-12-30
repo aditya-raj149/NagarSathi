@@ -20,8 +20,11 @@ function App() {
   const [hotspots, setHotspots] = useState<any[]>([])
   const [issue, setIssue] = useState('Road damage')
   const [description, setDescription] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const getSuggestedCategory = (text: string) => {
   const value = text.toLowerCase();
+  
 
   if (
     ["pothole", "road", "crack", "broken road", "damaged road"].some(
@@ -124,6 +127,16 @@ useEffect(() => {
     setIsSubmitting(true)
 
     try {
+      let photoData: string | null = null;
+
+if (photo) {
+  photoData = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error('Photo could not be read'));
+    reader.readAsDataURL(photo);
+  });
+}
       const response = await fetch(
         'http://127.0.0.1:8000/api/v1/complaints',
         {
@@ -132,6 +145,7 @@ useEffect(() => {
           body: JSON.stringify({
             issue,
             description: description,
+            photo_data: photoData,
             area,
             ward,
             latitude: Number(latitude),
@@ -165,6 +179,7 @@ useEffect(() => {
   }
   const handleStatusChange = async (complaintId: string, status: string) => {
   try {
+   
     const response = await fetch(
       `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/status?status=${encodeURIComponent(status)}`,
       {
@@ -196,6 +211,7 @@ const handleDepartmentChange = async (
   if (!department) return;
 
   try {
+ 
     const response = await fetch(
       `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/assign?department=${encodeURIComponent(department)}`,
       { method: 'PATCH' }
@@ -333,19 +349,34 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
               <h2>{activePage}</h2>
 
               {activePage === 'Live Complaints' && (
-                <div>
-                  <p>Review and monitor reported civic complaints.</p>
+                <div className="live-complaints-page">
+                  <div className="live-summary-grid">
+  <div className="live-summary-card total">
+    <span>Total Complaints</span>
+    <h3>{complaints.length}</h3>
+    <small>All reported issues</small>
+  </div>
 
-                  <p>Total complaints: {complaints.length}</p>
+  <div className="live-summary-card pending">
+    <span>Pending</span>
+    <h3>{complaints.filter(c => c.status === 'Pending').length}</h3>
+    <small>Awaiting action</small>
+  </div>
 
-                  <p>
-                    Pending: {complaints.filter(c => c.status === 'Pending').length} |
-                    In Progress: {complaints.filter(c => c.status === 'In Progress').length} |
-                    Resolved: {complaints.filter(c => c.status === 'Resolved').length}
-                  </p>
+  <div className="live-summary-card progress">
+    <span>In Progress</span>
+    <h3>{complaints.filter(c => c.status === 'In Progress').length}</h3>
+    <small>Currently being handled</small>
+  </div>
 
-                  <p>Categories: Road Damage, Garbage, Waterlogging</p>
+  <div className="live-summary-card resolved">
+    <span>Resolved</span>
+    <h3>{complaints.filter(c => c.status === 'Resolved').length}</h3>
+    <small>Successfully completed</small>
+  </div>
 
+                  </div>
+<div className="complaint-workspace">
                   <div className="complaint-form">
                     <h3>Submit a New Complaint</h3>
 
@@ -384,7 +415,58 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
   rows={3}
   required
 />
+<label>Upload Photo Evidence</label>
 
+<div className="photo-upload-options">
+  <label className="photo-upload-btn">
+    📷 Take Photo
+    <input
+      type="file"
+      accept="image/*"
+      capture="environment"
+      hidden
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          setPhoto(file);
+          setPhotoPreview(URL.createObjectURL(file));
+        }
+      }}
+    />
+  </label>
+
+  <label className="photo-upload-btn">
+    🖼️ Choose from Gallery
+    <input
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          setPhoto(file);
+          setPhotoPreview(URL.createObjectURL(file));
+        }
+      }}
+    />
+  </label>
+</div>
+
+{photoPreview && (
+  <div className="photo-preview">
+    <img src={photoPreview} alt="Complaint evidence" />
+    <button
+      type="button"
+      onClick={() => {
+        URL.revokeObjectURL(photoPreview);
+        setPhoto(null);
+        setPhotoPreview(null);
+      }}
+    >
+      Remove Photo
+    </button>
+  </div>
+)}
                       <label>Ward</label>
                       <input
                         value={ward}
@@ -450,6 +532,40 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                       <div className="complaint-card" key={complaint.id}>
                         <h4>{complaint.id} — {complaint.issue}</h4>
                         <p>Area: {complaint.area} | {complaint.ward}</p>
+                        {complaint.description && (
+  <p>Description: {complaint.description}</p>
+)}
+
+{complaint.photo_data ? (
+  <img
+    src={complaint.photo_data}
+    alt="Complaint"
+    style={{
+      width: "180px",
+      height: "130px",
+      objectFit: "cover",
+      borderRadius: "10px",
+      marginTop: "10px"
+    }}
+  />
+) : (
+  <div
+    style={{
+      width: "180px",
+      height: "130px",
+      marginTop: "10px",
+      borderRadius: "10px",
+      backgroundColor: "#f1f5f9",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "#64748b",
+      fontSize: "13px"
+    }}
+  >
+    No photo attached
+  </div>
+)}
                         <p>Status: {complaint.status}</p>
                         <p className={`priority-badge priority-${complaint.priority?.toLowerCase()}`}>
   Priority: {complaint.priority}
@@ -477,7 +593,9 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                     ))}
                   </div>
                 </div>
+              </div>
               )}
+              
 
               {activePage === 'GIS Intelligence' && (
                 <div>
