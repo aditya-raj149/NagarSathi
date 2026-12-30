@@ -1,4 +1,4 @@
-
+import { Bell } from "lucide-react";
 import { useState, useEffect } from 'react'
 import './App.css'
 import GhaziabadMap from './GhaziabadMap'
@@ -366,8 +366,16 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
           </div>
 
           <div className="top-actions">
-            <span className="today">◷ &nbsp;29 December 2026</span>
-            <button className="notification">♧<i></i></button>
+            <span className="today">
+  ◷ &nbsp; {new Date().toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  })}
+</span>
+            <button className="notification" title="Notifications">
+  <Bell size={19} strokeWidth={1.8} />
+</button>
             <div className="top-avatar">AD</div>
           </div>
         </header>
