@@ -207,6 +207,8 @@ def get_complaints(db: Session = Depends(get_db)):
             "ward": c.ward,
             "status": c.status,
             "priority": c.priority,
+            "assigned_department": c.assigned_department,
+            "assigned_department": c.assigned_department,
             "latitude": c.latitude,
             "longitude": c.longitude
         }
@@ -249,7 +251,46 @@ def update_complaint_status(
 def get_hotspots(db: Session = Depends(get_db)):
     return detect_hotspots(db)
 
+@app.patch("/api/v1/complaints/{complaint_id}/assign")
+def assign_complaint_department(
+    complaint_id: str,
+    department: str,
+    db: Session = Depends(get_db)
+):
+    allowed_departments = [
+        "Road Maintenance Department",
+        "Waste Management Department",
+        "Drainage Department"
+    ]
 
+    if department not in allowed_departments:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid department"
+        )
+
+    result = db.execute(
+        text("""
+            UPDATE complaints
+            SET assigned_department = :department
+            WHERE complaint_id = :complaint_id
+            RETURNING complaint_id, assigned_department
+        """),
+        {
+            "department": department,
+            "complaint_id": complaint_id
+        }
+    ).mappings().first()
+
+    if not result:
+        raise HTTPException(
+            status_code=404,
+            detail="Complaint not found"
+        )
+
+    db.commit()
+
+    return dict(result)
 @app.get("/api/v1/db-check")
 def database_check():
     try:

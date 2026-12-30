@@ -8,6 +8,10 @@ import {
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
+
+
+
+
 export default function GhaziabadMap() {
   const mapContainer = useRef<HTMLDivElement | null>(null)
 

@@ -78,7 +78,10 @@ useEffect(() => {
         if (!response.ok) throw new Error('Failed to fetch complaints')
         return response.json()
       })
-      .then((data) => setComplaints(data))
+      .then((data) => {
+  console.log("Complaints received:", data);
+  setComplaints(data);
+})
       .catch((error) => console.error(error))
   }, [])
   useEffect(() => {
@@ -186,7 +189,34 @@ useEffect(() => {
     console.error(error)
   }
 }
+const handleDepartmentChange = async (
+  complaintId: string,
+  department: string
+) => {
+  if (!department) return;
 
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8000/api/v1/complaints/${encodeURIComponent(complaintId)}/assign?department=${encodeURIComponent(department)}`,
+      { method: 'PATCH' }
+    );
+
+    if (!response.ok) {
+      throw new Error('Department assignment failed');
+    }
+
+    setComplaints((previous) =>
+      previous.map((complaint) =>
+        complaint.id === complaintId
+          ? { ...complaint, assigned_department: department }
+          : complaint
+      )
+    );
+  } catch (error) {
+    alert('Could not assign department.');
+    console.error(error);
+  }
+};
   const filteredComplaints = complaints.filter((item) => {
   const matchesStatus = filter === 'All' || item.status === filter
   const matchesPriority =
@@ -424,7 +454,20 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                         <p className={`priority-badge priority-${complaint.priority?.toLowerCase()}`}>
   Priority: {complaint.priority}
 </p>
-
+<p>
+  <strong>Assigned Department:</strong>
+  <select
+    value={complaint.assigned_department || ""}
+    onChange={(e) =>
+      handleDepartmentChange(complaint.id, e.target.value)
+    }
+  >
+    <option value="">Unassigned</option>
+    <option value="Road Maintenance Department">Road Maintenance</option>
+    <option value="Waste Management Department">Waste Management</option>
+    <option value="Drainage Department">Drainage</option>
+  </select>
+</p>
                         {complaint.duplicate_warning && (
                           <p className="duplicate-warning">
                             Similar complaint detected: {complaint.duplicate_of}
@@ -799,6 +842,19 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
     <option value="Pending">Pending</option>
     <option value="In Progress">In Progress</option>
     <option value="Resolved">Resolved</option>
+  </select>
+</td>
+<td>
+  <select
+    value={item.assigned_department || ''}
+    onChange={(e) =>
+      handleDepartmentChange(String(item.complaint_id || item.id || item.complaintId || ''), e.target.value)
+    }
+  >
+    <option value="">Unassigned</option>
+    <option value="Road Maintenance Department">Road Maintenance</option>
+    <option value="Waste Management Department">Waste Management</option>
+    <option value="Drainage Department">Drainage</option>
   </select>
 </td>
                     </tr>
