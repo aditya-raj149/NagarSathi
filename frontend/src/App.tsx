@@ -914,7 +914,7 @@ const categoryData = [
               <div className="category-chart">
   <h3>Complaint Distribution</h3>
 
-  <ResponsiveContainer width="100%" height={260}>
+  <ResponsiveContainer width="100%" height={300}>
     <PieChart>
       <Pie
         data={categoryData}
@@ -922,7 +922,7 @@ const categoryData = [
         nameKey="name"
         cx="50%"
         cy="50%"
-        outerRadius={85}
+        outerRadius={70}
         label
       >
         {categoryData.map((entry, index) => (
