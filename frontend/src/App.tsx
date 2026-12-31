@@ -68,7 +68,7 @@ const startVoiceInput = () => {
       (word) => value.includes(word)
     )
   ) {
-    return "Road Damage";
+    return "Road damage";
   }
 
   if (
