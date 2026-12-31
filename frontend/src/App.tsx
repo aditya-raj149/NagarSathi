@@ -111,6 +111,8 @@ useEffect(() => {
   const [longitude, setLongitude] = useState('77.3715')
   const [submitMessage, setSubmitMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const countIssue = (name: string) =>
+  complaints.filter((c) => c.issue?.toLowerCase() === name.toLowerCase()).length
 
   useEffect(() => {
      fetch(`${API_URL}/api/v1/complaints`)
@@ -286,19 +288,10 @@ const handleDepartmentChange = async (
     { name: 'Departments', icon: '▦' },
   ]
 
-  const categoryData = [
-  {
-    name: 'Road Damage',
-value: complaints.filter(c => c.issue === 'Road damage').length,
-  },
-  {
-    name: 'Garbage accumulation',
-    value: complaints.filter(c => c.issue === 'Garbage accumulation').length,
-  },
-  {
-    name: 'Waterlogging',
-    value: complaints.filter(c => c.issue === 'Waterlogging').length,
-  },
+const categoryData = [
+  { name: 'Road damage', value: countIssue('Road damage') },
+  { name: 'Garbage accumulation', value: countIssue('Garbage accumulation') },
+  { name: 'Waterlogging', value: countIssue('Waterlogging') },
 ]
   return (
     <div className="app-shell">
@@ -892,7 +885,7 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                     <small>Infrastructure</small>
                   </div>
                   <div className="category-value">
-                    <strong>{complaints.filter(c => c.issue === 'Road damage').length}</strong>
+                    <strong>{countIssue('Road damage')}</strong>
                   </div>
                 </div>
 
@@ -903,7 +896,7 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                     <small>Waste management</small>
                   </div>
                   <div className="category-value">
-                    <strong>{complaints.filter(c => c.issue === 'Garbage accumulation').length}</strong>
+                    <strong>{countIssue('Garbage accumulation')}</strong>
                   </div>
                 </div>
 
@@ -914,7 +907,7 @@ value: complaints.filter(c => c.issue === 'Road damage').length,
                     <small>Drainage</small>
                   </div>
                   <div className="category-value">
-                    <strong>{complaints.filter(c => c.issue === 'Waterlogging').length}</strong>
+                    <strong>{countIssue('Waterlogging')}</strong>
                   </div>
                 </div>
               </div>
